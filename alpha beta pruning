@@ -1,0 +1,91 @@
+import math
+
+
+def alpha_beta(depth, node_index, is_max, values, alpha, beta, pruned_nodes):
+    if depth == 3:
+        return values[node_index]
+
+    if is_max:
+        best = -math.inf
+        for i in range(2):
+            child_index = node_index * 2 + i
+            val = alpha_beta(
+                depth + 1, child_index, False, values, alpha, beta, pruned_nodes
+            )
+
+            best = max(best, val)
+            alpha = max(alpha, best)
+
+            if beta <= alpha:
+                if i == 0:
+                    pruned_nodes.append((depth + 1, node_index * 2 + 1))
+                break
+
+        return best
+
+    else:
+        best = math.inf
+        for i in range(2):
+            child_index = node_index * 2 + i
+            val = alpha_beta(
+                depth + 1, child_index, True, values, alpha, beta, pruned_nodes
+            )
+
+            best = min(best, val)
+            beta = min(beta, best)
+
+            if beta <= alpha:
+                if i == 0:
+                    pruned_nodes.append((depth + 1, node_index * 2 + 1))
+                break
+
+        return best
+
+
+def print_tree(values, pruned_nodes):
+
+    def is_pruned(d, idx):
+        if (d, idx) in pruned_nodes:
+            return True
+        if d > 0 and (d - 1, idx // 2) in pruned_nodes:
+            return True
+        return False
+
+    leaves = []
+
+    for i, v in enumerate(values):
+        if is_pruned(3, i):
+            leaves.append(f"[{v}](X)")
+        else:
+            leaves.append(f"[{v}]")
+
+    print("\n--- Game Tree Graph (X = Pruned) ---")
+    print("              [MAX]                  ")
+    print("                         /        \\                ")
+    print("                   [MIN]            [MIN]          ")
+    print("         /     \\          /      \\          ")
+    print("     [MAX]     [MAX] [MAX]      [MAX]     ")
+    print("              / \\      / \\ / \\       / \\     ")
+    print(
+        f"{leaves[0]} {leaves[1]} {leaves[2]} {leaves[3]} "
+        f"{leaves[4]} {leaves[5]} {leaves[6]} {leaves[7]}"
+    )
+
+
+if __name__ == "__main__":
+    leaf_values = [3, 5, 6, 9, 1, 2, 0, -1]
+    tree_depth = int(math.log2(len(leaf_values)))
+    pruned = []
+
+    optimal_value = alpha_beta(
+        0, 0, True, leaf_values, -math.inf, math.inf, pruned
+    )
+
+    print(f"Depth of the tree : {tree_depth}")
+    print(f"8 Leaf node values: {leaf_values}")
+    print(f"Optimal value                         : {optimal_value}")
+
+    print_tree(leaf_values, pruned)
+
+    print("M S Pooja")
+    print("1WA24CS160")
